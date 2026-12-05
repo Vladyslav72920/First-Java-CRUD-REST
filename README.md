@@ -1,35 +1,24 @@
-# First-Java-CRUD
+# First-Java-CRUD-REST
 
-A simple CRUD (Create, Read, Update, Delete) web application written in Java.
-It is based on the official Spring guide
-[Creating CRUD UI with Vaadin](https://spring.io/guides/gs/crud-with-vaadin/).
+**Student ID:** 72920
+**Team partner:** venya72348, student ID: 72348
 
-The application manages a list of customers (first name, last name). You can:
-
-- list all customers in a grid
-- filter customers by last name
-- add a new customer
-- edit an existing customer
-- delete a customer
-
-Five sample customers are added on startup and printed to the console.
+A Spring Boot + Vaadin CRUD application for customers (first name, last name), extended with a REST API.
+Based on the official Spring guide [Creating CRUD UI with Vaadin](https://spring.io/guides/gs/crud-with-vaadin/).
+The Vaadin UI and the REST API use the same repository and the same H2 in-memory data.
 
 ## Tech stack
 
 - Java 17+
 - Spring Boot 3.5
-- Vaadin 24 (Flow, server-side Java UI)
+- Vaadin 24 (server-side Java UI)
 - Spring Data JPA
 - H2 in-memory database
 - Maven (with Maven Wrapper)
 
-## Requirements
-
-- JDK 17 or newer (`java -version` to check)
-- No Maven installation needed: the included Maven Wrapper downloads it automatically
-- Internet connection on the first run (to download dependencies)
-
 ## How to run
+
+Requirements: JDK 17 or newer (`java -version`). No Maven installation needed.
 
 Windows:
 
@@ -43,25 +32,56 @@ Linux / macOS:
 ./mvnw spring-boot:run
 ```
 
-Then open http://localhost:8080 in your browser.
+Then open http://localhost:8080 (UI) or http://localhost:8080/api/customers (API).
+Stop the application with `Ctrl+C`. The database is in-memory, so changes are lost on restart.
 
-The first start can take a while, because Vaadin prepares its frontend.
-Stop the application with `Ctrl+C`.
+## API endpoints
 
-Note: the database is in-memory, so all changes are lost when the application stops.
+| Method | Endpoint | Description | Status codes |
+|---|---|---|---|
+| GET | /api/customers | All customers | 200 |
+| GET | /api/customers?name=Bauer | Filter by first or last name | 200 |
+| GET | /api/customers/{id} | Customer by ID | 200, 404 |
+| POST | /api/customers | Create a customer | 201, 400 |
+| PUT | /api/customers/{id} | Update a customer | 200, 400, 404 |
+| DELETE | /api/customers/{id} | Delete a customer | 204, 404 |
+| GET | /api/info | studentId, applicationName, version | 200 |
+| GET | /api/customers/statistics | totalCustomers, contributorStudentId (implemented by my partner) | 200 |
+
+## Example requests
+
+```
+curl http://localhost:8080/api/customers
+curl "http://localhost:8080/api/customers?name=Bauer"
+curl http://localhost:8080/api/customers/1
+curl -X POST http://localhost:8080/api/customers -H "Content-Type: application/json" -d "{\"firstName\":\"Anna\",\"lastName\":\"Kowalska\"}"
+curl -X PUT http://localhost:8080/api/customers/1 -H "Content-Type: application/json" -d "{\"firstName\":\"Jan\",\"lastName\":\"Nowak\"}"
+curl -X DELETE http://localhost:8080/api/customers/2
+curl http://localhost:8080/api/info
+curl http://localhost:8080/api/customers/statistics
+```
 
 ## Project structure
 
 ```
-First-Java-CRUD/
-├── doc/                          screenshots and documentation
+First-Java-CRUD-REST/
+├── doc/                                screenshots
 ├── src/main/java/com/example/crud/
-│   ├── CrudWithVaadinApplication.java   Spring Boot entry point, loads sample data
-│   ├── Customer.java                    JPA entity (id, firstName, lastName)
-│   ├── CustomerRepository.java          Spring Data JPA repository
-│   ├── MainView.java                    main page ("/"): grid, filter, "New customer" button
-│   └── CustomerEditor.java              form for creating / editing / deleting a customer
-├── .mvn/wrapper/                 Maven Wrapper configuration
-├── mvnw, mvnw.cmd                Maven Wrapper scripts
-└── pom.xml                       Maven build file (dependencies)
+│   ├── CrudWithVaadinApplication.java  entry point, loads sample data
+│   ├── Customer.java                   JPA entity (id, firstName, lastName)
+│   ├── CustomerRepository.java         Spring Data JPA repository
+│   ├── CustomerRestController.java     REST endpoints /api/customers
+│   ├── InfoController.java             GET /api/info
+│   ├── MainView.java                   Vaadin UI: grid, filter
+│   └── CustomerEditor.java             Vaadin form
+└── pom.xml
 ```
+
+## Pull Requests
+
+- Partner's PR into this repository (statistics endpoint): https://github.com/Vladyslav72920/First-Java-CRUD-REST/pull/1
+- My PR into partner's repository (statistics endpoint): https://github.com/venya72348/First-Java-CRUD-REST/pull/1
+
+## Screenshots
+
+Screenshots are in the `doc` folder: running application, GET, POST, PUT, DELETE, filtering, error response (404/400), /api/info, statistics.
